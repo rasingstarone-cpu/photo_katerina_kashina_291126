@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фотопроект «Фотограф Данил Тётушкин» — Снежный лес</title>
+    <style>
+        :root {
+            --bg-main: #0f1115;
+            --bg-card: #181b21;
+            --bg-elevated: #22262f;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #2d333f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        /* Шапка проекта */
+        .project-header {
+            background: linear-gradient(180deg, #161a22 0%, var(--bg-main) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 40px 20px 30px;
+            text-align: center;
+        }
+
+        .project-tag {
+            display: inline-block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            background: rgba(59, 130, 246, 0.12);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .project-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px 24px;
+            max-width: 800px;
+            margin: 0 auto 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .meta-item strong {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Панель переключения режимов */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn {
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #2b303b;
+        }
+
+        .btn.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Основной контейнер */
+        .container {
+            max-width: 1280px;
+            margin: 30px auto 0;
+            padding: 0 20px;
+        }
+
+        /* Сетка галереи */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .photo-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-3px);
+            border-color: #4b5563;
+        }
+
+        .photo-card.selected-for-collage {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .photo-wrapper {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            overflow: hidden;
+            cursor: pointer;
+            background: #111;
+        }
+
+        .photo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-card:hover .photo-wrapper img {
+            transform: scale(1.03);
+        }
+
+        .select-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(15, 17, 21, 0.75);
+            border: 2px solid #fff;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .collage-mode .select-badge {
+            display: flex;
+        }
+
+        .photo-card.selected-for-collage .select-badge {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .card-footer {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-card);
+        }
+
+        .photo-title {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .btn-download-sm {
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-download-sm:hover {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        /* Панель коллажа */
+        .collage-panel {
+            display: none;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .collage-panel.visible {
+            display: block;
+        }
+
+        .collage-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .collage-info h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .collage-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .collage-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .collage-preview-box {
+            background: #0a0c0f;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #collageCanvas {
+            max-width: 100%;
+            max-height: 550px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+        /* Модальное окно (Лайтбокс) */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background-color: rgba(10, 12, 16, 0.96);
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .modal-counter {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .modal-top-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px 10px;
+        }
+
+        .modal-stage {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .modal-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+            user-select: none;
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(24, 27, 33, 0.75);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .nav-arrow:hover {
+            background: var(--accent);
+        }
+
+        .nav-prev { left: 20px; }
+        .nav-next { right: 20px; }
+
+        /* Нижняя полоса миниатюр */
+        .modal-thumbs {
+            height: 92px;
+            background: #12151b;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            overflow-x: auto;
+        }
+
+        .thumb-item {
+            height: 66px;
+            width: 66px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0.45;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .thumb-item:hover {
+            opacity: 0.8;
+        }
+
+        .thumb-item.active {
+            opacity: 1;
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .project-header h1 { font-size: 22px; }
+            .nav-prev { left: 10px; }
+            .nav-next { right: 10px; }
+            .photo-wrapper { height: 220px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="project-header">
+        <span class="project-tag">Фотопроект «Фотограф Данил Тётушкин»</span>
+        <h1>Снежный лес • Беличий остров</h1>
+        <div class="meta-grid">
+            <div class="meta-item">Автор снимков: <strong>Данил Тётушкин Русланович</strong></div>
+            <div class="meta-item">Модель: <strong>Екатерина</strong></div>
+            <div class="meta-item">Локация и время: <strong>Беличий остров, 15:00–16:00</strong></div>
+        </div>
+        <div class="toolbar">
+            <button class="btn active" id="btnViewMode" onclick="setMode('view')">Галерея снимков</button>
+            <button class="btn" id="btnCollageMode" onclick="setMode('collage')">Режим коллажа</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Панель конструктора коллажей -->
+        <section class="collage-panel" id="collagePanel">
+            <div class="collage-controls">
+                <div class="collage-info">
+                    <h3>Конструктор коллажа (<span id="selectedCount">0</span> выбрано)</h3>
+                    <p>Нажимайте на любые фотографии ниже (2, 4, 7 или больше снимков), чтобы собрать сетку</p>
+                </div>
+                <div class="collage-actions">
+                    <button class="btn" onclick="clearCollageSelection()">Очистить выбор</button>
+                    <button class="btn btn-primary" id="btnDownloadCollage" onclick="downloadCollage()" disabled>Скачать коллаж</button>
+                </div>
+            </div>
+            <div class="collage-preview-box">
+                <p id="collagePlaceholder" style="color: var(--text-muted); font-size: 14px;">
+                    Выберите минимум 2 фотографии из галереи ниже для автоматической генерации коллажа
+                </p>
+                <canvas id="collageCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- Сетка фотографий -->
+        <section class="gallery-grid" id="galleryGrid"></section>
+    </main>
+
+    <!-- Модальное окно с миниатюрами -->
+    <div class="modal" id="photoModal">
+        <div class="modal-top">
+            <span class="modal-counter" id="modalCounter">1 / 12</span>
+            <div class="modal-top-actions">
+                <button class="btn btn-primary" id="modalDownloadBtn">Скачать фото</button>
+                <button class="modal-close" onclick="closeModal()" title="Закрыть">&times;</button>
+            </div>
+        </div>
+        <div class="modal-stage" onclick="if(event.target === this) closeModal()">
+            <button class="nav-arrow nav-prev" onclick="navigateModal(-1)">&#10094;</button>
+            <img id="modalImage" src="" alt="Просмотр снимка">
+            <button class="nav-arrow nav-next" onclick="navigateModal(1)">&#10095;</button>
+        </div>
+        <div class="modal-thumbs" id="modalThumbs"></div>
+    </div>
+
+    <script>
+        // ==========================================
+        // НАСТРОЙКИ ПРОЕКТА
+        // ==========================================
+        const TOTAL_PHOTOS = 12; // Укажите количество фотографий (1.jpg, 2.jpg, ...)
+        const WATERMARK_TEXT = "Данил Тётушкин Русланович";
+
+        // Список файлов формируется автоматически: 1.jpg, 2.jpg ...
+        const photos = Array.from({ length: TOTAL_PHOTOS }, (_, i) => `${i + 1}.jpg`);
+
+        let currentMode = 'view'; // 'view' или 'collage'
+        let currentModalIndex = 0;
+        let selectedForCollage = []; // Хранит индексы выбранных фото
+
+        const galleryGrid = document.getElementById('galleryGrid');
+        const modalThumbs = document.getElementById('modalThumbs');
+
+        // Инициализация галереи и миниатюр
+        function initGallery() {
+            galleryGrid.innerHTML = '';
+            modalThumbs.innerHTML = '';
+
+            photos.forEach((fileName, index) => {
+                // Карточка в основной сетке
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="photo-wrapper" onclick="handlePhotoClick(${index})">
+                        <img src="${fileName}" alt="Снимок ${index + 1}">
+                        <div class="select-badge" id="badge-${index}"></div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="photo-title">Кадр #${index + 1}</span>
+                        <button class="btn-download-sm" onclick="downloadWithWatermark('${fileName}', 'Danil_Tyotushkin_${index + 1}.jpg')">
+                            Скачать
+                        </button>
+                    </div>
+                `;
+                galleryGrid.appendChild(card);
+
+                // Миниатюра для нижней полосы модального окна
+                const thumb = document.createElement('div');
+                thumb.className = 'thumb-item';
+                thumb.dataset.index = index;
+                thumb.onclick = () => openModal(index);
+                thumb.innerHTML = `<img src="${fileName}" alt="Миниатюра ${index + 1}">`;
+                modalThumbs.appendChild(thumb);
+            });
+        }
+
+        // Переключение режимов (Просмотр / Коллаж)
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btnViewMode').classList.toggle('active', mode === 'view');
+            document.getElementById('btnCollageMode').classList.toggle('active', mode === 'collage');
+            document.getElementById('collagePanel').classList.toggle('visible', mode === 'collage');
+            galleryGrid.classList.toggle('collage-mode', mode === 'collage');
+        }
+
+        // Клик по фотографии в зависимости от режима
+        function handlePhotoClick(index) {
+            if (currentMode === 'view') {
+                openModal(index);
+            } else {
+                toggleCollageSelection(index);
+            }
+        }
+
+        // ==========================================
+        // СКАЧИВАНИЕ С ВШИТЫМ ВОДЯНЫМ ЗНАКОМ
+        // ==========================================
+        function drawWatermark(ctx, width, height) {
+            const fontSize = Math.max(14, Math.round(width * 0.022));
+            ctx.save();
+            ctx.font = `500 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+
+            const paddingX = Math.round(width * 0.025);
+            const paddingY = Math.round(height * 0.025);
+
+            // Лёгкая тень для читаемости на снегу
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetX = 1;
+            ctx.shadowOffsetY = 1;
+
+            // Полупрозрачный белый цвет
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+            ctx.fillText(WATERMARK_TEXT, width - paddingX, height - paddingY);
+            ctx.restore();
+        }
+
+        function downloadWithWatermark(src, outputFilename) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const ctx = canvas.getContext('2d');
+
+                ctx.drawImage(img, 0, 0);
+                drawWatermark(ctx, canvas.width, canvas.height);
+
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = outputFilename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                }, 'image/jpeg', 0.95);
+            };
+            img.src = src;
+        }
+
+        // ==========================================
+        // МОДАЛЬНОЕ ОКНО И МИНИАТЮРЫ
+        // ==========================================
+        function openModal(index) {
+            currentModalIndex = index;
+            const modal = document.getElementById('photoModal');
+            const modalImg = document.getElementById('modalImage');
+            const counter = document.getElementById('modalCounter');
+            const downloadBtn = document.getElementById('modalDownloadBtn');
+
+            const fileName = photos[index];
+            modalImg.src = fileName;
+            counter.textContent = `${index + 1} / ${photos.length} • ${fileName}`;
+            downloadBtn.onclick = () => downloadWithWatermark(fileName, `Danil_Tyotushkin_${index + 1}.jpg`);
+
+            // Подсветка активной миниатюры внизу
+            document.querySelectorAll('.thumb-item').forEach((el, idx) => {
+                el.classList.toggle('active', idx === index);
+                if (idx === index) {
+                    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            });
+
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('photoModal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function navigateModal(step) {
+            const nextIndex = (currentModalIndex + step + photos.length) % photos.length;
+            openModal(nextIndex);
+        }
+
+        // Управление с клавиатуры
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('photoModal').classList.contains('open')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowRight') navigateModal(1);
+            if (e.key === 'ArrowLeft') navigateModal(-1);
+        });
+
+        // ==========================================
+        // ГЕНЕРАТОР КОЛЛАЖЕЙ НА JS
+        // ==========================================
+        function toggleCollageSelection(index) {
+            const pos = selectedForCollage.indexOf(index);
+            if (pos === -1) {
+                selectedForCollage.push(index);
+            } else {
+                selectedForCollage.splice(pos, 1);
+            }
+            updateCollageUI();
+        }
+
+        function clearCollageSelection() {
+            selectedForCollage = [];
+            updateCollageUI();
+        }
+
+        function updateCollageUI() {
+            document.getElementById('selectedCount').textContent = selectedForCollage.length;
+            document.getElementById('btnDownloadCollage').disabled = selectedForCollage.length < 2;
+
+            // Обновляем бейджи порядка выбора на карточках
+            document.querySelectorAll('.photo-card').forEach((card, idx) => {
+                const order = selectedForCollage.indexOf(idx);
+                const badge = document.getElementById(`badge-${idx}`);
+                if (order !== -1) {
+                    card.classList.add('selected-for-collage');
+                    badge.textContent = order + 1;
+                } else {
+                    card.classList.remove('selected-for-collage');
+                    badge.textContent = '';
+                }
+            });
+
+            renderCollageCanvas();
+        }
+
+        async function renderCollageCanvas() {
+            const canvas = document.getElementById('collageCanvas');
+            const placeholder = document.getElementById('collagePlaceholder');
+
+            if (selectedForCollage.length < 2) {
+                canvas.style.display = 'none';
+                placeholder.style.display = 'block';
+                return;
+            }
+
+            placeholder.style.display = 'none';
+            canvas.style.display = 'inline-block';
+
+            // Загружаем выбранные изображения
+            const loadedImages = await Promise.all(
+                selectedForCollage.map(idx => new Promise(resolve => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve(img);
+                    img.src = photos[idx];
+                }))
+            );
+
+            const count = loadedImages.length;
+            // Умный расчёт сетки: если фоток нечётное количество (например, 7), последняя строка адаптируется
+            const cols = count === 2 ? 2 : (count <= 4 ? 2 : 3);
+            const rows = Math.ceil(count / cols);
+
+            const cellWidth = 600;
+            const cellHeight = 600;
+            const gap = 16;
+
+            canvas.width = cols * cellWidth + (cols + 1) * gap;
+            canvas.height = rows * cellHeight + (rows + 1) * gap;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f1115';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            loadedImages.forEach((img, i) => {
+                const r = Math.floor(i / cols);
+                const c = i % cols;
+
+                // Если это последний ряд и в нём меньше фоток, растягиваем ячейки равномерно на всю ширину
+                const isLastRow = r === rows - 1;
+                const itemsInLastRow = count % cols || cols;
+                const actualColsInRow = isLastRow ? itemsInLastRow : cols;
+                const dynamicCellWidth = (canvas.width - (actualColsInRow + 1) * gap) / actualColsInRow;
+
+                const x = gap + c * (dynamicCellWidth + gap);
+                const y = gap + r * (cellHeight + gap);
+
+                // Отрисовка с сохранением пропорций (object-fit: cover)
+                drawImageCover(ctx, img, x, y, dynamicCellWidth, cellHeight);
+            });
+
+            // Вшиваем твою подпись внизу коллажа
+            drawWatermark(ctx, canvas.width, canvas.height);
+        }
+
+        // Вспомогательная функция для обрезки без искажения пропорций (как cover в CSS)
+        function drawImageCover(ctx, img, x, y, w, h) {
+            const imgRatio = img.width / img.height;
+            const targetRatio = w / h;
+            let sx, sy, sw, sh;
+
+            if (imgRatio > targetRatio) {
+                sh = img.height;
+                sw = img.height * targetRatio;
+                sx = (img.width - sw) / 2;
+                sy = 0;
+            } else {
+                sw = img.width;
+                sh = img.width / targetRatio;
+                sx = 0;
+                sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        function downloadCollage() {
+            const canvas = document.getElementById('collageCanvas');
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `Collage_Danil_Tyotushkin_${selectedForCollage.length}photos.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, 'image/jpeg', 0.95);
+        }
+
+        // Запуск
+        initGallery();
+    </script>
+</body>
+</html>
